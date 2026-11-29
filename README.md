@@ -44,6 +44,15 @@
 - Added SKU search and Stock in / Stock out filters to Movement history for users with the `inventory.view_stockmovement` permission.
 - Verified as Stock Manager that `HAM-001` returned two Stock out records and three Stock in records, and that Clear filters restored all six movements.
 
+## 29 November 2026
+
+- Added supplier records and an optional supplier field on stock items.
+- Added permission-controlled draft purchase orders. Saving a draft leaves available stock unchanged.
+- Built a Purchase Orders dashboard with status counts, status filters, and search by order number, supplier, item name, or SKU.
+- Added purchase orders and stock movements to Django Admin. Admins with the required permissions can edit draft order quantities or delete drafts. Stock movement records are read-only.
+- Verified locally that Draft #1 appeared on the Purchase Orders dashboard and that its quantity reflected the change made in Django Admin.
+- Pending: Mark as ordered, Receive into stock, and the full validation pass.
+
 ## Security validation checklist
 
 Use disposable records in the local development environment. Record the expected result, actual result, and evidence for each check.
