@@ -1,11 +1,16 @@
 from django.contrib.auth.decorators import login_required, permission_required
 from django.db import transaction
-from django.db.models import F, Q, Sum
+from django.db.models import Count, F, Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
 
-from .forms import StockItemForm, StockMovementForm
-from .models import StockItem, StockMovement
+from .forms import (
+    PurchaseOrderDraftForm,
+    StockItemEditForm,
+    StockItemForm,
+    StockMovementForm,
+)
+from .models import PurchaseOrder, PurchaseOrderLine, StockItem, StockMovement
 
 
 @login_required
@@ -61,12 +66,15 @@ def stock_edit(request, pk):
     item = get_object_or_404(StockItem, pk=pk)
 
     if request.method == "POST":
-        form = StockItemForm(request.POST, instance=item)
+        form = StockItemEditForm(request.POST, instance=item)
         if form.is_valid():
-            form.save()
+            edited_item = form.save(commit=False)
+            edited_item.save(
+                update_fields=["name", "sku", "reorder_level", "supplier"]
+            )
             return redirect("stock_list")
     else:
-        form = StockItemForm(instance=item)
+        form = StockItemEditForm(instance=item)
 
     return render(request, "inventory/stock_edit.html", {"form": form, "item": item})
 
@@ -165,5 +173,97 @@ def stock_history(request):
             "sku": sku,
             "direction": direction,
             "direction_choices": StockMovement.Direction.choices,
+        },
+    )
+
+
+@login_required
+@permission_required("inventory.add_purchaseorder", raise_exception=True)
+@require_http_methods(["GET", "POST"])
+def purchase_order_create(request, pk):
+    item = get_object_or_404(StockItem.objects.select_related("supplier"), pk=pk)
+    form = PurchaseOrderDraftForm(
+        request.POST if request.method == "POST" else None
+    )
+
+    if request.method == "POST" and form.is_valid():
+        if item.supplier_id is None:
+            form.add_error(None, "Assign a supplier to this item before ordering.")
+        else:
+            with transaction.atomic():
+                order = PurchaseOrder.objects.create(
+                    supplier=item.supplier,
+                    created_by=request.user,
+                )
+                PurchaseOrderLine.objects.create(
+                    order=order,
+                    item=item,
+                    quantity=form.cleaned_data["quantity"],
+                )
+            return redirect("stock_list")
+
+    return render(
+        request,
+        "inventory/purchase_order_create.html",
+        {"item": item, "form": form},
+    )
+
+
+@login_required
+@permission_required("inventory.view_purchaseorder", raise_exception=True)
+@require_http_methods(["GET"])
+def purchase_order_list(request):
+    search = request.GET.get("q", "").strip()
+    status = request.GET.get("status", "")
+
+    if status not in PurchaseOrder.Status.values:
+        status = ""
+
+    all_orders = PurchaseOrder.objects.all()
+    orders = all_orders
+
+    if search:
+        criteria = (
+            Q(supplier__name__icontains=search)
+            | Q(lines__item__name__icontains=search)
+            | Q(lines__item__sku__icontains=search)
+        )
+
+        order_number = search.removeprefix("#")
+        if (
+            order_number.isascii()
+            and order_number.isdecimal()
+            and len(order_number) <= 18
+        ):
+            criteria |= Q(pk=int(order_number))
+
+        orders = orders.filter(criteria).distinct()
+
+    if status:
+        orders = orders.filter(status=status)
+
+    counts = {
+        row["status"]: row["total"]
+        for row in all_orders.values("status").annotate(total=Count("pk"))
+    }
+    status_cards = [
+        {"value": value, "label": label, "count": counts.get(value, 0)}
+        for value, label in PurchaseOrder.Status.choices
+    ]
+
+    orders = (
+        orders.select_related("supplier")
+        .prefetch_related("lines__item")
+        .order_by("-created_at", "-pk")
+    )
+
+    return render(
+        request,
+        "inventory/purchase_order_list.html",
+        {
+            "orders": orders,
+            "search": search,
+            "status": status,
+            "status_cards": status_cards,
         },
     )

@@ -4,14 +4,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Inventory Dashboard</title>
-
+    <title>Inventory Dashboard | Secure Stock Management</title>
     <style>
         body {
             margin: 0;
             background: #f5f7fa;
             color: #172536;
             font-family: system-ui, sans-serif;
+        }
+
+        :focus-visible {
+            outline: 3px solid #14889b;
+            outline-offset: 3px;
         }
 
         .dashboard {
@@ -53,7 +57,8 @@
             gap: 0.5rem;
         }
 
-        .sidebar a {
+        .sidebar a,
+        .add-stock-button {
             display: block;
             padding: 0.75rem 1rem;
             border-radius: 0.5rem;
@@ -62,13 +67,14 @@
             text-decoration: none;
         }
 
-        .sidebar a:hover {
+        .sidebar a:hover,
+        .add-stock-button:hover,
+        .stock-filters button:hover {
             background: #215d76;
         }
 
         .sidebar a:focus-visible {
-            outline: 3px solid #7dd3fc;
-            outline-offset: 3px;
+            outline-color: #7dd3fc;
         }
 
         main {
@@ -111,13 +117,6 @@
             background: #e8eef6;
         }
 
-        .logout-button:focus-visible,
-        .add-stock-button:focus-visible,
-        .stock-filters :focus-visible {
-            outline: 3px solid #14889b;
-            outline-offset: 3px;
-        }
-
         .stock-summary {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
@@ -130,7 +129,7 @@
             border: 1px solid #dce3eb;
             border-bottom: 4px solid #14889b;
             border-radius: 0.75rem;
-            background: linear-gradient(150deg, #ffffff, #edf5f9);
+            background: linear-gradient(150deg, #fff, #edf5f9);
             box-shadow: 0 8px 18px rgb(15 31 61 / 12%);
         }
 
@@ -149,6 +148,12 @@
 
         .summary-card--alert {
             border-bottom-color: #d68a16;
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .summary-card--alert:hover span {
+            text-decoration: underline;
         }
 
         .table-toolbar {
@@ -158,16 +163,7 @@
 
         .add-stock-button {
             display: inline-block;
-            padding: 0.75rem 1rem;
-            border-radius: 0.5rem;
-            background: #174c63;
-            color: white;
             font-weight: 600;
-            text-decoration: none;
-        }
-
-        .add-stock-button:hover {
-            background: #215d76;
         }
 
         .stock-filters {
@@ -193,10 +189,6 @@
             background: #174c63;
             color: white;
             cursor: pointer;
-        }
-
-        .stock-filters button:hover {
-            background: #215d76;
         }
 
         .table-wrapper {
@@ -225,10 +217,7 @@
             font-weight: 600;
         }
 
-        th:nth-child(3),
-        th:nth-child(4),
-        td:nth-child(3),
-        td:nth-child(4) {
+        .number {
             text-align: right;
             font-variant-numeric: tabular-nums;
         }
@@ -241,10 +230,75 @@
             text-align: center;
         }
 
+        .stock-badge {
+            display: inline-block;
+            padding: 0.25rem 0.6rem;
+            border-radius: 1rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .stock-badge--out {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .stock-badge--low {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .stock-badge--in {
+            background: #dcfce7;
+            color: #166534;
+        }
+
         .row-actions {
             display: flex;
             flex-wrap: wrap;
-            gap: 0.75rem;
+            gap: 0.5rem;
+        }
+
+        .row-actions .action-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+            min-height: 2.5rem;
+            padding: 0.45rem 0.75rem;
+            border: 1px solid #b8c8d8;
+            border-radius: 0.5rem;
+            background: #edf4fa;
+            color: #203a55;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .row-actions .action-button:hover {
+            background: #dce9f5;
+        }
+
+        .row-actions .action-button--primary {
+            border-color: #174c63;
+            background: #174c63;
+            color: white;
+        }
+
+        .row-actions .action-button--primary:hover {
+            background: #215d76;
+        }
+
+        .row-actions .action-button--danger {
+            border-color: #c66a6a;
+            background: #fff5f5;
+            color: #9b2525;
+        }
+
+        .row-actions .action-button--danger:hover {
+            background: #ffe4e4;
         }
 
         @media (max-width: 700px) {
@@ -326,21 +380,25 @@
                     <strong>{{ total_units }}</strong>
                 </div>
 
-                <div class="summary-card summary-card--alert">
+                <a class="summary-card summary-card--alert"
+                   href="{% url 'stock_list' %}?status=low">
                     <img src="{% static 'inventory/images/low-stock.svg' %}"
                          alt="" width="64" height="64">
                     <span>Low-stock items</span>
                     <strong>{{ low_stock_count }}</strong>
-                </div>
+                </a>
             </section>
 
             {% if perms.inventory.add_stockitem %}
                 <div class="table-toolbar">
-                    <a class="add-stock-button" href="{% url 'stock_add' %}">+ Add stock item</a>
+                    <a class="add-stock-button" href="{% url 'stock_add' %}">
+                        + Add stock item
+                    </a>
                 </div>
             {% endif %}
 
-            <form class="stock-filters" method="get" action="{% url 'stock_list' %}">
+            <form class="stock-filters" method="get"
+                  action="{% url 'stock_list' %}" aria-label="Filter inventory">
                 <label for="stock-search">Name or SKU</label>
                 <input id="stock-search" type="search" name="q"
                        value="{{ search }}" placeholder="e.g. Hammer or HAM-001">
@@ -365,34 +423,65 @@
                         <tr>
                             <th scope="col">Name</th>
                             <th scope="col">SKU</th>
-                            <th scope="col">Quantity</th>
-                            <th scope="col">Reorder level</th>
-                            {% if perms.inventory.change_stockitem or perms.inventory.delete_stockitem or perms.inventory.add_stockmovement %}
+                            <th scope="col" class="number">Quantity</th>
+                            <th scope="col" class="number">Reorder level</th>
+                            <th scope="col">Status</th>
+                            {% if perms.inventory.change_stockitem or perms.inventory.delete_stockitem or perms.inventory.add_stockmovement or perms.inventory.view_stockmovement %}
                                 <th scope="col">Actions</th>
                             {% endif %}
                         </tr>
                     </thead>
+
                     <tbody>
                         {% for item in items %}
                             <tr>
                                 <td>{{ item.name }}</td>
                                 <td>{{ item.sku }}</td>
-                                <td>{{ item.quantity }}</td>
-                                <td>{{ item.reorder_level }}</td>
-                                {% if perms.inventory.change_stockitem or perms.inventory.delete_stockitem or perms.inventory.add_stockmovement %}
+                                <td class="number">{{ item.quantity }}</td>
+                                <td class="number">{{ item.reorder_level }}</td>
+                                <td>
+                                    {% if item.quantity == 0 %}
+                                        <span class="stock-badge stock-badge--out">Out of stock</span>
+                                    {% elif item.quantity <= item.reorder_level %}
+                                        <span class="stock-badge stock-badge--low">Low stock</span>
+                                    {% else %}
+                                        <span class="stock-badge stock-badge--in">In stock</span>
+                                    {% endif %}
+                                </td>
+
+                                {% if perms.inventory.change_stockitem or perms.inventory.delete_stockitem or perms.inventory.add_stockmovement or perms.inventory.view_stockmovement %}
                                     <td>
                                         <div class="row-actions">
-                                            {% if perms.inventory.change_stockitem %}
-                                                <a href="{% url 'stock_edit' item.pk %}"
-                                                   aria-label="Edit {{ item.name }} ({{ item.sku }})">Edit</a>
-                                            {% endif %}
-                                            {% if perms.inventory.delete_stockitem %}
-                                                <a href="{% url 'stock_delete' item.pk %}"
-                                                   aria-label="Delete {{ item.name }} ({{ item.sku }})">Delete</a>
-                                            {% endif %}
                                             {% if perms.inventory.add_stockmovement %}
-                                                <a href="{% url 'stock_move' item.pk %}"
-                                                   aria-label="Adjust stock for {{ item.name }} ({{ item.sku }})">Adjust stock</a>
+                                                <a class="action-button action-button--primary"
+                                                   href="{% url 'stock_move' item.pk %}"
+                                                   aria-label="Adjust stock for {{ item.name }} ({{ item.sku }})">
+                                                    Adjust stock
+                                                </a>
+                                            {% endif %}
+
+                                            {% if perms.inventory.change_stockitem %}
+                                                <a class="action-button"
+                                                   href="{% url 'stock_edit' item.pk %}"
+                                                   aria-label="Edit {{ item.name }} ({{ item.sku }})">
+                                                    Edit
+                                                </a>
+                                            {% endif %}
+
+                                            {% if perms.inventory.view_stockmovement %}
+                                                <a class="action-button"
+                                                   href="{% url 'stock_history' %}?sku={{ item.sku|urlencode:'' }}"
+                                                   aria-label="View movement history for {{ item.name }} ({{ item.sku }})">
+                                                    History
+                                                </a>
+                                            {% endif %}
+
+                                            {% if perms.inventory.delete_stockitem %}
+                                                <a class="action-button action-button--danger"
+                                                   href="{% url 'stock_delete' item.pk %}"
+                                                   aria-label="Delete {{ item.name }} ({{ item.sku }})">
+                                                    Delete
+                                                </a>
                                             {% endif %}
                                         </div>
                                     </td>
@@ -400,8 +489,12 @@
                             </tr>
                         {% empty %}
                             <tr>
-                                <td colspan="{% if perms.inventory.change_stockitem or perms.inventory.delete_stockitem or perms.inventory.add_stockmovement %}5{% else %}4{% endif %}">
-                                    No stock items found.
+                                <td colspan="{% if perms.inventory.change_stockitem or perms.inventory.delete_stockitem or perms.inventory.add_stockmovement or perms.inventory.view_stockmovement %}6{% else %}5{% endif %}">
+                                    {% if search or status == "low" or status == "out" %}
+                                        No stock items match these filters.
+                                    {% else %}
+                                        No stock items found.
+                                    {% endif %}
                                 </td>
                             </tr>
                         {% endfor %}

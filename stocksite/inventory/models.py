@@ -7,6 +7,13 @@ class StockItem(models.Model):
     sku = models.CharField(max_length=30, unique=True)
     quantity = models.PositiveIntegerField(default=0)
     reorder_level = models.PositiveIntegerField(default=0)
+    supplier = models.ForeignKey(
+        "Supplier",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="stock_items",
+    )
 
 
 class StockMovement(models.Model):
@@ -33,3 +40,68 @@ class StockMovement(models.Model):
         related_name="stock_movements",
     )
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class Supplier(models.Model):
+    name = models.CharField(max_length=120, unique=True)
+    email = models.EmailField(blank=True)
+    phone = models.CharField(max_length=30, blank=True)
+
+    def __str__(self):
+        return self.name
+
+
+class PurchaseOrder(models.Model):
+    class Status(models.TextChoices):
+        DRAFT = "DRAFT", "Draft"
+        ORDERED = "ORDERED", "Ordered"
+        RECEIVED = "RECEIVED", "Received"
+
+    supplier = models.ForeignKey(
+        Supplier,
+        on_delete=models.PROTECT,
+        related_name="purchase_orders",
+    )
+    status = models.CharField(
+        max_length=8,
+        choices=Status.choices,
+        default=Status.DRAFT,
+    )
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name="purchase_orders",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    ordered_at = models.DateTimeField(null=True, blank=True)
+    received_at = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return f"Purchase order #{self.pk}"
+
+
+class PurchaseOrderLine(models.Model):
+    order = models.ForeignKey(
+        PurchaseOrder,
+        on_delete=models.CASCADE,
+        related_name="lines",
+    )
+    item = models.ForeignKey(
+        StockItem,
+        on_delete=models.PROTECT,
+        related_name="purchase_order_lines",
+    )
+    quantity = models.PositiveIntegerField()
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(quantity__gt=0),
+                name="purchase_order_line_quantity_gt_zero",
+            ),
+            models.UniqueConstraint(
+                fields=["order", "item"],
+                name="purchase_order_line_unique_item",
+            ),
+        ]

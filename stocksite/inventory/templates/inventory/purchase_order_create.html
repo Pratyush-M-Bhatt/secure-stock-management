@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Create purchase order | Secure Stock Management</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            font-family: system-ui, sans-serif;
+            background: #15191f;
+            color: #eef4fa;
+        }
+
+        body {
+            margin: 0;
+        }
+
+        main {
+            max-width: 65rem;
+            margin: 0 auto;
+            padding: clamp(1rem, 5vw, 4rem);
+        }
+
+        a {
+            color: #8ddcff;
+        }
+
+        :focus-visible {
+            outline: 3px solid #8ddcff;
+            outline-offset: 4px;
+        }
+
+        h1 {
+            margin: 1.25rem 0 1.5rem;
+            font-size: clamp(2rem, 5vw, 3rem);
+            line-height: 1.1;
+        }
+
+        h2 {
+            margin: 0 0 1rem;
+            font-size: 1.25rem;
+        }
+
+        .order-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+            gap: 1rem;
+            align-items: start;
+        }
+
+        .panel {
+            min-width: 0;
+            padding: clamp(1rem, 3vw, 1.75rem);
+            border: 1px solid #384c60;
+            border-radius: 1rem;
+            background: #1c232c;
+        }
+
+        .item-panel {
+            border-top: 3px solid #59b8d8;
+            background: #1e2a37;
+        }
+
+        dl {
+            margin: 0;
+        }
+
+        .item-detail {
+            display: grid;
+            gap: 0.2rem;
+            padding: 0.8rem 0;
+            border-top: 1px solid #384c60;
+        }
+
+        dt,
+        .hint {
+            color: #b6c7d9;
+        }
+
+        dd {
+            margin: 0;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        input[type="number"] {
+            box-sizing: border-box;
+            width: 100%;
+            min-height: 3rem;
+            padding: 0.65rem 0.85rem;
+            border: 1px solid #60778d;
+            border-radius: 0.6rem;
+            background: #151d27;
+            color: inherit;
+            font: inherit;
+        }
+
+        .hint {
+            margin: 0.65rem 0 0;
+            line-height: 1.5;
+        }
+
+        .errorlist {
+            margin: 0.75rem 0;
+            padding-left: 1.25rem;
+            color: #ffb8b8;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+        }
+
+        .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+            min-height: 2.75rem;
+            padding: 0.6rem 1rem;
+            border: 1px solid #52677d;
+            border-radius: 0.55rem;
+            background: #202a35;
+            color: inherit;
+            font: inherit;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .button:hover {
+            background: #293a4d;
+        }
+
+        .button--primary {
+            border-color: #327b98;
+            background: #19546d;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        .button--primary:hover {
+            background: #226781;
+        }
+
+        @media (max-width: 42rem) {
+            .order-layout {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        {% if perms.inventory.view_purchaseorder %}
+            <a href="{% url 'purchase_order_list' %}">← Purchase Orders</a>
+        {% else %}
+            <a href="{% url 'stock_list' %}">← Back to inventory</a>
+        {% endif %}
+
+        <h1>Create purchase order</h1>
+
+        <div class="order-layout">
+            <section class="panel item-panel" aria-labelledby="item-heading">
+                <h2 id="item-heading">{{ item.name }}</h2>
+                <dl>
+                    <div class="item-detail">
+                        <dt>SKU</dt>
+                        <dd>{{ item.sku }}</dd>
+                    </div>
+                    <div class="item-detail">
+                        <dt>Supplier</dt>
+                        <dd>{{ item.supplier|default:"Unassigned" }}</dd>
+                    </div>
+                    <div class="item-detail">
+                        <dt>Currently in stock</dt>
+                        <dd>{{ item.quantity }} units</dd>
+                    </div>
+                </dl>
+            </section>
+
+            <section class="panel" aria-labelledby="order-heading">
+                <h2 id="order-heading">Order details</h2>
+
+                {% if item.supplier_id %}
+                    <form method="post"
+                          action="{% url 'purchase_order_create' item.pk %}">
+                        {% csrf_token %}
+                        {{ form.non_field_errors }}
+
+                        {{ form.quantity.label_tag }}
+                        {{ form.quantity }}
+                        {{ form.quantity.errors }}
+
+                        <p class="hint">
+                            Saving a draft leaves the current stock quantity unchanged.
+                        </p>
+
+                        <div class="actions">
+                            <button class="button button--primary" type="submit">
+                                Save draft
+                            </button>
+                            <a class="button" href="{% url 'stock_list' %}">Cancel</a>
+                        </div>
+                    </form>
+                {% else %}
+                    <p>Assign a supplier to {{ item.name }} before creating an order.</p>
+                    <div class="actions">
+                        {% if perms.inventory.change_stockitem %}
+                            <a class="button button--primary"
+                               href="{% url 'stock_edit' item.pk %}">Assign supplier</a>
+                        {% endif %}
+                        <a class="button" href="{% url 'stock_list' %}">Back to inventory</a>
+                    </div>
+                {% endif %}
+            </section>
+        </div>
+    </main>
+</body>
+</html>
