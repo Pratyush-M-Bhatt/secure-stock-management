@@ -92,6 +92,12 @@ Open the [inventory dashboard](http://127.0.0.1:8000/stock/). Use [Django Admin]
 - Verified locally that Draft #1 appeared on the Purchase Orders dashboard and that its quantity reflected the change made in Django Admin.
 
 
+## 30 November 2026
+
+- Verified login and logout redirects and confirmed that Stock Staff can browse inventory but receive HTTP 403 on manager-only pages.
+- Confirmed in the browser that a blank Name blocks submission and that Django rejects a duplicate SKU. The original item remained in inventory.
+- Tested the Add stock item view on an isolated copy using Django 5.2.19. Blank names, blank SKUs, negative quantities, and nonnumeric quantities produced field errors and created no stock items. A valid submission succeeded, and the test data was rolled back.
+
 ## Security validation checklist
 
 Use disposable records in the local development environment. Record the expected result, actual result, and evidence for each check.
