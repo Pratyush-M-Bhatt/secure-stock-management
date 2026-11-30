@@ -1,5 +1,44 @@
 # Secure Stock Management
 
+## Project overview
+
+Secure Stock Management is a Django application for tracking inventory, stock movements, suppliers, and draft purchase orders. Stock Staff can browse and filter inventory. Stock Managers can manage stock and create draft purchase orders according to their assigned permissions. Saving a draft leaves available stock unchanged.
+
+## Project structure
+
+| Path | Purpose |
+| --- | --- |
+| `stocksite/manage.py` | Runs migrations, tests, and the local development server. |
+| `stocksite/stocksite/` | Contains project settings and URL routes. |
+| `stocksite/inventory/models.py` | Defines stock items, movements, suppliers, and purchase orders. |
+| `stocksite/inventory/forms.py` | Defines inventory and purchase order forms. |
+| `stocksite/inventory/views.py` | Handles inventory actions, movement history, and draft orders. |
+| `stocksite/inventory/admin.py` | Configures the inventory models in Django Admin. |
+| `stocksite/inventory/templates/inventory/` | Contains the application templates. |
+| `stocksite/inventory/migrations/` | Contains database schema migrations. |
+| `stocksite/inventory/tests.py` | Contains automated inventory checks. |
+
+## Local setup on Windows
+
+From the repository root, open PowerShell and create a virtual environment:
+
+```powershell
+py -m venv .venv
+```
+
+Dependency installation on a fresh clone is pending verification. After installing the project dependencies into the virtual environment, run:
+
+```powershell
+$env:DJANGO_SECRET_KEY = .\.venv\Scripts\python.exe -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+.\.venv\Scripts\python.exe .\stocksite\manage.py migrate
+.\.venv\Scripts\python.exe .\stocksite\manage.py createsuperuser
+.\.venv\Scripts\python.exe .\stocksite\manage.py runserver
+```
+
+Open the [inventory dashboard](http://127.0.0.1:8000/stock/). Use [Django Admin](http://127.0.0.1:8000/admin/) to configure local users and permissions.
+
+## Development log
+
 ## 15 November 2026
 - Set up the Django project in VS Code on Windows.
 - Created the inventory app and applied the database migration for StockItem.
