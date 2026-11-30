@@ -1,8 +1,169 @@
-<h1>Add stock item</h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Add stock item | Secure Stock Management</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            background: #15191f;
+            color: #eef4fa;
+            font-family: system-ui, sans-serif;
+        }
 
-<form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Save item</button>
-    <a href="{% url 'stock_list' %}">Cancel</a>
-</form>
+        body { margin: 0; }
+
+        main {
+            max-width: 40rem;
+            margin: auto;
+            padding: clamp(1rem, 5vw, 3rem);
+        }
+
+        a { color: #8ddcff; }
+
+        h1 {
+            margin: 1.25rem 0;
+            font-size: clamp(1.9rem, 5vw, 2.6rem);
+        }
+
+        form {
+            padding: clamp(1rem, 4vw, 2rem);
+            border: 1px solid #384c60;
+            border-top: 3px solid #59b8d8;
+            border-radius: 1rem;
+            background: #1c232c;
+        }
+
+        .fields {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1.1rem;
+        }
+
+        .field--wide { grid-column: 1 / -1; }
+
+        label {
+            display: block;
+            margin-bottom: 0.4rem;
+            font-weight: 600;
+        }
+
+        input, select {
+            box-sizing: border-box;
+            width: 100%;
+            min-height: 2.85rem;
+            padding: 0.6rem 0.75rem;
+            border: 1px solid #52677d;
+            border-radius: 0.55rem;
+            background: #151d27;
+            color: inherit;
+            font: inherit;
+        }
+
+        :focus-visible {
+            outline: 3px solid #8ddcff;
+            outline-offset: 3px;
+        }
+
+        .help {
+            margin: 0.4rem 0 0;
+            color: #b6c7d9;
+            font-size: 0.9rem;
+        }
+
+        .error-summary {
+            margin: 0 0 1.25rem;
+            padding: 0.75rem 1rem;
+            border: 1px solid #a95050;
+            border-radius: 0.55rem;
+            background: #38252b;
+        }
+
+        .errorlist {
+            margin: 0.4rem 0 0;
+            padding-left: 1.25rem;
+            color: #ffb8b8;
+        }
+
+        .field--invalid input, .field--invalid select {
+            border-color: #ef9494;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+        }
+
+        .actions a, .actions button {
+            display: inline-flex;
+            align-items: center;
+            min-height: 2.75rem;
+            padding: 0 1rem;
+            border: 1px solid #52677d;
+            border-radius: 0.55rem;
+            background: #202a35;
+            color: inherit;
+            font: inherit;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .actions button {
+            border-color: #327b98;
+            background: #19546d;
+            cursor: pointer;
+        }
+
+        .actions button:hover { background: #226781; }
+        .actions a:hover { background: #293a4d; }
+
+        @media (max-width: 34rem) {
+            .fields { grid-template-columns: minmax(0, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <a href="{% url 'stock_list' %}">← Back to inventory</a>
+        <h1 id="page-title">Add stock item</h1>
+
+        <form method="post" action="{% url 'stock_add' %}"
+              aria-labelledby="page-title">
+            {% csrf_token %}
+            {{ form.hidden_fields|join:"" }}
+
+            {% if form.errors %}
+                <div class="error-summary" role="alert">
+                    Review the errors below and try again.
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="fields">
+                {% for field in form.visible_fields %}
+                    <div class="field{% if field.name == 'name' or field.name == 'supplier' %} field--wide{% endif %}{% if field.errors %} field--invalid{% endif %}">
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}{% if not field.field.required %} (optional){% endif %}
+                        </label>
+                        {{ field }}
+                        {% if field.help_text %}
+                            <p class="help" id="{{ field.auto_id }}_helptext">
+                                {{ field.help_text }}
+                            </p>
+                        {% endif %}
+                        {{ field.errors }}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="actions">
+                <button type="submit">Save item</button>
+                <a href="{% url 'stock_list' %}">Cancel</a>
+            </div>
+        </form>
+    </main>
+</body>
+</html>
