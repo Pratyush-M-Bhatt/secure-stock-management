@@ -97,7 +97,7 @@ Open the [inventory dashboard](http://127.0.0.1:8000/stock/). Use [Django Admin]
 Use disposable records in the local development environment. Record the expected result, actual result, and evidence for each check.
 
 - [x] Login and logout: verified on GitHub commit `cf0606b` with the Django 5.2.19 test client and CSRF checks enabled. Inventory returned HTTP 302 to login when signed out, HTTP 200 after signing in with inventory access, and HTTP 302 to login after logout.
-- [ ] Role permissions: Stock Staff can browse and filter inventory. Verify that direct requests to Manager-only pages return HTTP 403 for Stock Staff and that a Stock Manager can open Movement history.
+- [x] Role permissions: verified on commit `cf0606b` with the Django 5.2.19 test client and temporary role groups. Stock Staff received HTTP 200 on inventory and the combined SKU and stock-status filter returned the expected item. Stock Staff received HTTP 403 on direct requests to add, edit, delete, adjust stock, movement history, list orders, and create orders. A Stock Manager with the movement view permission received HTTP 200 on Movement history.
 - [ ] Form and URL validation: check blank required fields, duplicate SKUs, invalid quantities, and malformed or missing item IDs. Confirm rejected input leaves inventory unchanged.
 - [ ] Stock integrity: verify that invalid withdrawals leave both the item quantity and movement history unchanged. Confirm a valid adjustment records the before and after quantities and the user.
 - [ ] SQL injection prevention: review item lookups and search filters for parameterized ORM usage, check for raw SQL assembled from request input, and verify that a SKU containing an apostrophe is handled as literal search text.
