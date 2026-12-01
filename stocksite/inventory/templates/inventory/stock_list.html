@@ -345,6 +345,10 @@
         <a href="{% url 'stock_history' %}">Movement history</a>
     {% endif %}
 
+    {% if perms.inventory.view_purchaseorder %}
+        <a href="{% url 'purchase_order_list' %}">Purchase Orders</a>
+    {% endif %}
+
     <a href="{% url 'two_factor:profile' %}">Account Security</a>
 </nav>
         </aside>
@@ -429,7 +433,7 @@
                             <th scope="col" class="number">Quantity</th>
                             <th scope="col" class="number">Reorder level</th>
                             <th scope="col">Status</th>
-                            {% if perms.inventory.change_stockitem or perms.inventory.delete_stockitem or perms.inventory.add_stockmovement or perms.inventory.view_stockmovement %}
+                            {% if perms.inventory.change_stockitem or perms.inventory.delete_stockitem or perms.inventory.add_stockmovement or perms.inventory.view_stockmovement or perms.inventory.add_purchaseorder %}
                                 <th scope="col">Actions</th>
                             {% endif %}
                         </tr>
@@ -452,9 +456,16 @@
                                     {% endif %}
                                 </td>
 
-                                {% if perms.inventory.change_stockitem or perms.inventory.delete_stockitem or perms.inventory.add_stockmovement or perms.inventory.view_stockmovement %}
+                                {% if perms.inventory.change_stockitem or perms.inventory.delete_stockitem or perms.inventory.add_stockmovement or perms.inventory.view_stockmovement or perms.inventory.add_purchaseorder %}
                                     <td>
                                         <div class="row-actions">
+                                            {% if perms.inventory.add_purchaseorder %}
+                                                <a class="action-button"
+                                                   href="{% url 'purchase_order_create' item.pk %}">
+                                                    Create purchase order
+                                                </a>
+                                            {% endif %}
+
                                             {% if perms.inventory.add_stockmovement %}
                                                 <a class="action-button action-button--primary"
                                                    href="{% url 'stock_move' item.pk %}"
@@ -492,7 +503,7 @@
                             </tr>
                         {% empty %}
                             <tr>
-                                <td colspan="{% if perms.inventory.change_stockitem or perms.inventory.delete_stockitem or perms.inventory.add_stockmovement or perms.inventory.view_stockmovement %}6{% else %}5{% endif %}">
+                                <td colspan="{% if perms.inventory.change_stockitem or perms.inventory.delete_stockitem or perms.inventory.add_stockmovement or perms.inventory.view_stockmovement or perms.inventory.add_purchaseorder %}6{% else %}5{% endif %}">
                                     {% if search or status == "low" or status == "out" %}
                                         No stock items match these filters.
                                     {% else %}

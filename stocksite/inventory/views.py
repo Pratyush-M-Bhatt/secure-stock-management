@@ -183,24 +183,23 @@ def stock_history(request):
 def purchase_order_create(request, pk):
     item = get_object_or_404(StockItem.objects.select_related("supplier"), pk=pk)
     form = PurchaseOrderDraftForm(
-        request.POST if request.method == "POST" else None
+        request.POST if request.method == "POST" else None,
+        initial={"supplier": item.supplier_id},
     )
 
     if request.method == "POST" and form.is_valid():
-        if item.supplier_id is None:
-            form.add_error(None, "Assign a supplier to this item before ordering.")
-        else:
-            with transaction.atomic():
-                order = PurchaseOrder.objects.create(
-                    supplier=item.supplier,
-                    created_by=request.user,
-                )
-                PurchaseOrderLine.objects.create(
-                    order=order,
-                    item=item,
-                    quantity=form.cleaned_data["quantity"],
-                )
-            return redirect("stock_list")
+        with transaction.atomic():
+            order = PurchaseOrder.objects.create(
+                supplier=form.cleaned_data["supplier"],
+                created_by=request.user,
+            )
+            PurchaseOrderLine.objects.create(
+                order=order,
+                item=item,
+                quantity=form.cleaned_data["quantity"],
+                unit_purchase_cost=form.cleaned_data["unit_purchase_cost"],
+            )
+        return redirect("stock_list")
 
     return render(
         request,

@@ -90,7 +90,8 @@
             font-weight: 600;
         }
 
-        input[type="number"] {
+        input[type="number"],
+        select {
             box-sizing: border-box;
             width: 100%;
             min-height: 3rem;
@@ -177,7 +178,7 @@
                         <dd>{{ item.sku }}</dd>
                     </div>
                     <div class="item-detail">
-                        <dt>Supplier</dt>
+                        <dt>Default supplier</dt>
                         <dd>{{ item.supplier|default:"Unassigned" }}</dd>
                     </div>
                     <div class="item-detail">
@@ -190,37 +191,40 @@
             <section class="panel" aria-labelledby="order-heading">
                 <h2 id="order-heading">Order details</h2>
 
-                {% if item.supplier_id %}
-                    <form method="post"
-                          action="{% url 'purchase_order_create' item.pk %}">
-                        {% csrf_token %}
-                        {{ form.non_field_errors }}
+                <form method="post"
+                      action="{% url 'purchase_order_create' item.pk %}">
+                    {% csrf_token %}
+                    {{ form.non_field_errors }}
 
+                    <div class="form-field">
+                        {{ form.supplier.label_tag }}
+                        {{ form.supplier }}
+                        {{ form.supplier.errors }}
+                    </div>
+
+                    <div class="form-field">
                         {{ form.quantity.label_tag }}
                         {{ form.quantity }}
                         {{ form.quantity.errors }}
-
-                        <p class="hint">
-                            Saving a draft leaves the current stock quantity unchanged.
-                        </p>
-
-                        <div class="actions">
-                            <button class="button button--primary" type="submit">
-                                Save draft
-                            </button>
-                            <a class="button" href="{% url 'stock_list' %}">Cancel</a>
-                        </div>
-                    </form>
-                {% else %}
-                    <p>Assign a supplier to {{ item.name }} before creating an order.</p>
-                    <div class="actions">
-                        {% if perms.inventory.change_stockitem %}
-                            <a class="button button--primary"
-                               href="{% url 'stock_edit' item.pk %}">Assign supplier</a>
-                        {% endif %}
-                        <a class="button" href="{% url 'stock_list' %}">Back to inventory</a>
                     </div>
-                {% endif %}
+
+                    <p>
+                        {{ form.unit_purchase_cost.label_tag }}
+                        {{ form.unit_purchase_cost }}
+                        {{ form.unit_purchase_cost.errors }}
+                    </p>
+
+                    <p class="hint">
+                        Saving a draft leaves the current stock quantity unchanged.
+                    </p>
+
+                    <div class="actions">
+                        <button class="button button--primary" type="submit">
+                            Save draft
+                        </button>
+                        <a class="button" href="{% url 'stock_list' %}">Cancel</a>
+                    </div>
+                </form>
             </section>
         </div>
     </main>

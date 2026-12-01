@@ -1,4 +1,7 @@
+from decimal import Decimal
+
 from django.conf import settings
+from django.core.validators import MinValueValidator
 from django.db import models
 
 class SignInNotification(models.Model):
@@ -91,6 +94,13 @@ class PurchaseOrder(models.Model):
     ordered_at = models.DateTimeField(null=True, blank=True)
     received_at = models.DateTimeField(null=True, blank=True)
 
+    @property
+    def total_cost(self):
+        line_totals = [line.total_cost for line in self.lines.all()]
+        if not line_totals or None in line_totals:
+            return None
+        return sum(line_totals, Decimal("0.00"))
+
     def __str__(self):
         return f"Purchase order #{self.pk}"
 
@@ -107,12 +117,33 @@ class PurchaseOrderLine(models.Model):
         related_name="purchase_order_lines",
     )
     quantity = models.PositiveIntegerField()
+    unit_purchase_cost = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(Decimal("0.00"))],
+        verbose_name="unit purchase cost (EUR)",
+    )
+
+    @property
+    def total_cost(self):
+        if self.unit_purchase_cost is None:
+            return None
+        return self.quantity * self.unit_purchase_cost
 
     class Meta:
         constraints = [
             models.CheckConstraint(
                 condition=models.Q(quantity__gt=0),
                 name="purchase_order_line_quantity_gt_zero",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(unit_purchase_cost__isnull=True)
+                    | models.Q(unit_purchase_cost__gte=0)
+                ),
+                name="purchase_order_line_cost_nonnegative",
             ),
             models.UniqueConstraint(
                 fields=["order", "item"],

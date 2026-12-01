@@ -228,6 +228,7 @@
                         <th scope="col">Supplier</th>
                         <th scope="col">Status</th>
                         <th scope="col">Items and quantities</th>
+                        <th scope="col">Order total (EUR)</th>
                         <th scope="col">Created</th>
                     </tr>
                 </thead>
@@ -247,17 +248,32 @@
                                         <li>
                                             {{ line.item.name }} ({{ line.item.sku }})
                                             · {{ line.quantity }} units
+                                            {% if line.unit_purchase_cost is not None %}
+                                                · €{{ line.unit_purchase_cost|floatformat:2 }} each
+                                                · €{{ line.total_cost|floatformat:2 }} line total
+                                            {% else %}
+                                                · Cost not recorded
+                                            {% endif %}
                                         </li>
                                     {% empty %}
                                         <li>No items</li>
                                     {% endfor %}
                                 </ul>
                             </td>
+                            {% with total=order.total_cost %}
+                                <td>
+                                    {% if total is not None %}
+                                        €{{ total|floatformat:2 }}
+                                    {% else %}
+                                        Cost not recorded
+                                    {% endif %}
+                                </td>
+                            {% endwith %}
                             <td>{{ order.created_at|date:"d M Y, H:i" }}</td>
                         </tr>
                     {% empty %}
                         <tr>
-                            <td class="empty" colspan="5">
+                            <td class="empty" colspan="6">
                                 {% if search or status %}
                                     <p>No orders match these filters.</p>
                                 {% else %}
