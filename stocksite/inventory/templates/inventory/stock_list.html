@@ -339,11 +339,14 @@
             </div>
 
             <nav aria-label="Main navigation">
-                <a href="{% url 'stock_list' %}" aria-current="page">Inventory</a>
-                {% if perms.inventory.view_stockmovement %}
-                    <a href="{% url 'stock_history' %}">Movement history</a>
-                {% endif %}
-            </nav>
+    <a href="{% url 'stock_list' %}" aria-current="page">Inventory</a>
+
+    {% if perms.inventory.view_stockmovement %}
+        <a href="{% url 'stock_history' %}">Movement history</a>
+    {% endif %}
+
+    <a href="{% url 'two_factor:profile' %}">Account Security</a>
+</nav>
         </aside>
 
         <main>

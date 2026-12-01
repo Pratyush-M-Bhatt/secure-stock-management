@@ -1,6 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
-from django.urls import path
+from django.urls import include, path
+from two_factor.urls import urlpatterns as tf_urls
 
 from inventory.views import (
     purchase_order_create,
@@ -14,12 +15,8 @@ from inventory.views import (
 )
 
 urlpatterns = [
+    path("", include(tf_urls)),
     path("admin/", admin.site.urls),
-    path(
-        "login/",
-        auth_views.LoginView.as_view(template_name="inventory/login.html"),
-        name="login",
-    ),
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("stock/", stock_list, name="stock_list"),
     path("stock/add/", stock_add, name="stock_add"),

@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Secure Stock Management{% endblock %}</title>
+    {% block extra_media %}{% endblock %}
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: system-ui, sans-serif;
+            color: #172536;
+            background: #f5f7fa;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        .shell {
+            width: min(calc(100% - 2rem), 42rem);
+            margin: 0 auto;
+            padding: clamp(1rem, 5vw, 3rem) 0;
+        }
+
+        .brand {
+            margin: 0;
+            padding: 1rem 1.25rem;
+            border-radius: 0.75rem 0.75rem 0 0;
+            background: #0f1f3d;
+            color: white;
+            font-size: 1.125rem;
+            font-weight: 700;
+        }
+
+        .panel {
+            padding: clamp(1.25rem, 5vw, 2.75rem);
+            border: 1px solid #dce3eb;
+            border-top: 0;
+            border-radius: 0 0 0.75rem 0.75rem;
+            background: white;
+            box-shadow: 0 8px 24px rgb(15 31 61 / 8%);
+            overflow-wrap: anywhere;
+        }
+
+        h1, h2 { line-height: 1.15; }
+
+        h1 {
+            margin: 0 0 1rem;
+            font-size: clamp(1.75rem, 4vw, 2.5rem);
+        }
+
+        h2 {
+            margin: 1.5rem 0 0.75rem;
+            font-size: 1.3rem;
+        }
+
+        p { line-height: 1.6; }
+        a { color: #174c63; }
+
+        form { margin-top: 1rem; }
+        form table { width: 100%; }
+        form th, form td { padding: 0.35rem 0; text-align: left; }
+        form th { padding-right: 1rem; }
+        label { font-weight: 600; }
+
+        input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="submit"]),
+        select {
+            width: 100%;
+            min-height: 2.75rem;
+            padding: 0.6rem 0.75rem;
+            border: 1px solid #aab7c7;
+            border-radius: 0.5rem;
+            background: white;
+            color: inherit;
+            font: inherit;
+        }
+
+        .btn, button, input[type="submit"] {
+            display: inline-block;
+            margin: 0.35rem 0.35rem 0.35rem 0;
+            padding: 0.65rem 1rem;
+            border: 1px solid #b8c8d8;
+            border-radius: 0.5rem;
+            background: #edf4fa;
+            color: #203a55;
+            font: inherit;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .btn:hover, button:hover, input[type="submit"]:hover {
+            background: #dce9f5;
+        }
+
+        .btn-primary,
+        button[type="submit"]:not([name="wizard_goto_step"]),
+        input[type="submit"] {
+            border-color: #174c63;
+            background: #174c63;
+            color: white;
+        }
+
+        .btn-primary:hover,
+        button[type="submit"]:not([name="wizard_goto_step"]):hover,
+        input[type="submit"]:hover {
+            background: #215d76;
+        }
+
+        .btn-danger {
+            border-color: #c66a6a;
+            background: #fff5f5;
+            color: #9b2525;
+        }
+
+        .btn-danger:hover { background: #ffe4e4; }
+
+        button:disabled, input:disabled {
+            opacity: 0.5;
+            cursor: default;
+        }
+
+        .panel [hidden],
+        .panel .d-none,
+        .panel button[type="submit"]:empty,
+        .panel input[type="submit"][value=""] {
+            display: none !important;
+        }
+
+        :focus-visible {
+            outline: 3px solid #14889b;
+            outline-offset: 3px;
+        }
+
+        .errorlist, .invalid-feedback, .text-danger {
+            color: #991b1b;
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        @media (max-width: 34rem) {
+            form th, form td {
+                display: block;
+                width: 100%;
+            }
+        }
+    </style>
+
+    {% if request.resolver_match.view_name == "two_factor:login" %}
+    <style>
+        body {
+            display: grid;
+            align-items: center;
+            justify-items: end;
+            padding: clamp(1rem, 5vw, 5rem);
+            background:
+                radial-gradient(ellipse at 18% 24%, #175266, transparent 55%),
+                linear-gradient(120deg, #10293b, #080f1d 75%);
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 14% 53% 14% 7%;
+            pointer-events: none;
+            border: 1px solid rgb(139 224 238 / 30%);
+            border-radius: 1.25rem;
+            background:
+                repeating-linear-gradient(
+                    90deg,
+                    transparent 0 calc(25% - 3px),
+                    rgb(139 224 238 / 28%) calc(25% - 3px) 25%
+                ),
+                repeating-linear-gradient(
+                    0deg,
+                    transparent 0 calc(25% - 5px),
+                    rgb(139 224 238 / 40%) calc(25% - 5px) 25%
+                ),
+                linear-gradient(145deg, rgb(36 138 153 / 27%), transparent 75%);
+            box-shadow: 0 0 80px rgb(22 129 148 / 20%);
+            transform: perspective(850px) rotateY(18deg) rotateZ(-5deg);
+            mask-image: linear-gradient(135deg, #000 45%, transparent 100%);
+        }
+
+        .shell {
+            position: relative;
+            width: min(100%, 33rem);
+            margin: 0;
+            padding: 0;
+        }
+
+        .brand {
+            padding: 1.15rem clamp(1.25rem, 4vw, 2.5rem);
+            border-radius: 1.15rem 1.15rem 0 0;
+            background: #102640;
+            color: #e8f7ff;
+        }
+
+        .panel {
+            padding: clamp(1.25rem, 4vw, 2.5rem);
+            border: 1px solid #2e465d;
+            border-top: 3px solid #39b6c8;
+            border-radius: 0 0 1.15rem 1.15rem;
+            color-scheme: dark;
+            background: #101c2b;
+            color: #edf5ff;
+            box-shadow: 0 24px 80px rgb(0 0 0 / 38%);
+        }
+
+        .panel p { color: #bdcddd; }
+        .panel a { color: #a7e4f2; }
+
+        .panel form th,
+        .panel form td {
+            display: block;
+            width: 100%;
+            padding: 0.25rem 0;
+        }
+
+        .panel form tr + tr th { padding-top: 0.65rem; }
+
+        .panel input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="submit"]),
+        .panel select {
+            min-height: 3rem;
+            border-color: #506b84;
+            background: #0a1422;
+            color: #edf5ff;
+        }
+
+        .panel .btn,
+        .panel button {
+            border-color: #4a637c;
+            background: #182b40;
+            color: #edf5ff;
+        }
+
+        .panel .btn:hover,
+        .panel button:hover {
+            background: #233d56;
+        }
+
+        .panel form button.btn-primary[type="submit"]:not([name="wizard_goto_step"]) {
+            width: 100%;
+            min-height: 3rem;
+            margin: 0.75rem 0 0;
+            border-color: #65d8e6;
+            background: #65d8e6;
+            color: #081c29;
+            font-weight: 700;
+        }
+
+        .panel form button.btn-primary[type="submit"]:not([name="wizard_goto_step"]):hover {
+            background: #9ceaf3;
+        }
+
+        .panel button[name="wizard_goto_step"]:disabled {
+            display: none;
+        }
+
+        .panel .password-toggle {
+            display: block;
+            margin: 0.5rem 0 0;
+            padding: 0.4rem 0.65rem;
+            font-size: 0.875rem;
+        }
+
+        .panel :focus-visible {
+            outline-color: #65d8e6;
+        }
+
+        .panel .errorlist,
+        .panel .invalid-feedback,
+        .panel .text-danger {
+            color: #ffb4b4;
+        }
+
+        @media (max-width: 56rem) {
+            body { justify-items: center; }
+            body::before { display: none; }
+        }
+    </style>
+    {% endif %}
+</head>
+<body>
+    <main class="shell">
+        <p class="brand">Secure Stock Management</p>
+
+        <section class="panel" aria-label="Account security">
+            {% block content %}{% endblock %}
+
+            {% if request.user.is_authenticated and perms.inventory.view_stockitem %}
+                <p>
+                    <a class="btn btn-primary" href="{% url 'stock_list' %}">
+                        Back to Inventory
+                    </a>
+                </p>
+            {% endif %}
+        </section>
+    </main>
+
+    {% if request.resolver_match.view_name == "two_factor:login" %}
+    <script>
+        (() => {
+            const passwordField = document.querySelector('.panel input[type="password"]');
+
+            if (!passwordField) {
+                return;
+            }
+
+            const toggle = document.createElement('button');
+            toggle.type = 'button';
+            toggle.className = 'password-toggle';
+            toggle.textContent = 'Show password';
+
+            if (passwordField.id) {
+                toggle.setAttribute('aria-controls', passwordField.id);
+            }
+
+            toggle.addEventListener('click', () => {
+                const showPassword = passwordField.type === 'password';
+                passwordField.type = showPassword ? 'text' : 'password';
+                toggle.textContent = showPassword ? 'Hide password' : 'Show password';
+            });
+
+            passwordField.after(toggle);
+        })();
+    </script>
+    {% endif %}
+</body>
+</html>
