@@ -98,6 +98,12 @@ Open the [inventory dashboard](http://127.0.0.1:8000/stock/). Use [Django Admin]
 - Confirmed in the browser that a blank Name blocks submission and that Django rejects a duplicate SKU. The original item remained in inventory.
 - Tested the Add stock item view on an isolated copy using Django 5.2.19. Blank names, blank SKUs, negative quantities, and nonnumeric quantities produced field errors and created no stock items. A valid submission succeeded, and the test data was rolled back.
 
+## 1 December 2026
+
+- On an isolated copy of commit `b18b8ea`, opening the delete confirmation returned HTTP 200 and preserved the item. Submitting the deletion without a CSRF token returned HTTP 403 and also preserved the item.
+- The Django 5.2.19 test suite ran one test, which passed. Bandit 1.9.4 scanned 713 lines and reported zero findings and zero scan errors.
+- A review of tracked files for common credential patterns found no candidate secrets after review. The review covered the checked-out revision.
+
 ## Security validation checklist
 
 Use disposable records in the local development environment. Record the expected result, actual result, and evidence for each check.
