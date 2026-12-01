@@ -104,6 +104,10 @@ Open the [inventory dashboard](http://127.0.0.1:8000/stock/). Use [Django Admin]
 - The Django 5.2.19 test suite ran one test, which passed. Bandit 1.9.4 scanned 713 lines and reported zero findings and zero scan errors.
 - A review of tracked files for common credential patterns found no candidate secrets after review. The review covered the checked-out revision.
 
+- Added authenticator-app two-factor sign-in and verified locally that a Stock Manager could complete QR enrollment and sign in with a six-digit code.
+- Added Account Security to the inventory sidebar and a permission-aware Back to Inventory link on the account security screens.
+- Updated the password and authenticator-code screens with a responsive warehouse-themed layout and added a Show/Hide password control to the password step.
+
 ## Security validation checklist
 
 Use disposable records in the local development environment. Record the expected result, actual result, and evidence for each check.
