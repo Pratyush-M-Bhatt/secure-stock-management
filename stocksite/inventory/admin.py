@@ -3,6 +3,7 @@ from django.contrib import admin
 from .models import (
     PurchaseOrder,
     PurchaseOrderLine,
+    SignInNotification,
     StockItem,
     StockMovement,
     Supplier,
@@ -122,3 +123,25 @@ class StockMovementAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+
+@admin.register(SignInNotification)
+class SignInNotificationAdmin(admin.ModelAdmin):
+    list_display = ("user", "created_at", "is_read")
+    list_filter = ("is_read",)
+    list_select_related = ("user",)
+    readonly_fields = ("user", "created_at")
+    actions = ("mark_as_read",)
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    @admin.action(
+        description="Mark selected notifications as read",
+        permissions=["change"],
+    )
+    def mark_as_read(self, request, queryset):
+        queryset.update(is_read=True)

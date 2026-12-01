@@ -1,7 +1,21 @@
 from django.conf import settings
 from django.db import models
 
+class SignInNotification(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    is_read = models.BooleanField(default=False)
 
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+        verbose_name = "sign-in notification"
+        verbose_name_plural = "sign-in notifications"
+        
 class StockItem(models.Model):
     name = models.CharField(max_length=100)
     sku = models.CharField(max_length=30, unique=True)
