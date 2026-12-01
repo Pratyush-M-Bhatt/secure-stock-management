@@ -26,16 +26,17 @@ From the repository root, open PowerShell and create a virtual environment:
 py -m venv .venv
 ```
 
-Dependency installation on a fresh clone is pending verification. After installing the project dependencies into the virtual environment, run:
+The setup was verified on Python 3.12. Install the pinned Django and MFA dependencies and generate a local secret key before applying migrations:
 
 ```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 $env:DJANGO_SECRET_KEY = .\.venv\Scripts\python.exe -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
 .\.venv\Scripts\python.exe .\stocksite\manage.py migrate
 .\.venv\Scripts\python.exe .\stocksite\manage.py createsuperuser
 .\.venv\Scripts\python.exe .\stocksite\manage.py runserver
 ```
 
-Open the [inventory dashboard](http://127.0.0.1:8000/stock/). Use [Django Admin](http://127.0.0.1:8000/admin/) to configure local users and permissions.
+Open the [inventory dashboard](http://localhost:8000/stock/). Use [Django Admin](http://localhost:8000/admin/) to configure local users and permissions.
 
 ## Development log
 
@@ -107,6 +108,20 @@ Open the [inventory dashboard](http://127.0.0.1:8000/stock/). Use [Django Admin]
 - Added authenticator-app two-factor sign-in and verified locally that a Stock Manager could complete QR enrollment and sign in with a six-digit code.
 - Added Account Security to the inventory sidebar and a permission-aware Back to Inventory link on the account security screens.
 - Updated the password and authenticator-code screens with a responsive warehouse-themed layout and added a Show/Hide password control to the password step.
+
+## Fresh-clone verification (1 December 2026)
+
+Verified application revision `10e8500` on Linux with Python 3.12.14, Django 5.2.19, and django-two-factor-auth 1.18.1. A clean SQLite database was created with migrations and a temporary environment-based secret key. Django reported five W042 warnings about implicit primary keys.
+
+| Check | Observed result |
+| --- | --- |
+| Role permissions | Signed-out inventory access redirected to login. Stock Staff could view Inventory and received HTTP 403 on Add, Edit, and Delete. Stock Manager could open all three pages. |
+| CSRF | Opening delete confirmation preserved the item. A delete POST without a CSRF token returned HTTP 403 and also preserved it. |
+| MFA | With an enrolled test account, the correct password alone and an incorrect code both left Inventory inaccessible. A valid code completed sign-in and allowed access. The invalid-code check used a test-only throttle override to allow an immediate retry. |
+| Sign-in notifications | Pending on the submission revision. The notification implementation was absent from the cloned revision. |
+| SAST | Bandit 1.9.4 scanned 710 lines under `stocksite`, reporting 0 findings and 0 scan errors. |
+
+Run the inventory test suite with `python stocksite/manage.py test inventory` after installing the dependencies and setting `DJANGO_SECRET_KEY`.
 
 ## Security validation checklist
 
