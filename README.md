@@ -2,7 +2,7 @@
 
 ## Project overview
 
-Secure Stock Management is a Django application for tracking inventory, stock movements, suppliers, and draft purchase orders. Stock Staff can browse and filter inventory. Stock Managers can manage stock and create draft purchase orders according to their assigned permissions. Saving a draft leaves available stock unchanged.
+Secure Stock Management is a Django application for tracking inventory, stock movements, suppliers, and purchase orders. Stock Staff can browse and filter inventory. Stock Managers can manage stock and record purchases according to their assigned permissions. Stock increases when an order is marked as received.
 
 ## Project structure
 
@@ -108,6 +108,12 @@ Open the [inventory dashboard](http://localhost:8000/stock/). Use [Django Admin]
 - Added authenticator-app two-factor sign-in and verified locally that a Stock Manager could complete QR enrollment and sign in with a six-digit code.
 - Added Account Security to the inventory sidebar and a permission-aware Back to Inventory link on the account security screens.
 - Updated the password and authenticator-code screens with a responsive warehouse-themed layout and added a Show/Hide password control to the password step.
+
+## 2 December 2026
+
+- Published the purchase-order workflow. Managers can choose a supplier for each order, enter the required unit cost in EUR, and review line and order totals.
+- New purchases are recorded as Ordered. Receiving an order adds its quantities to stock and records a stock movement. Submitting the receipt again leaves stock unchanged.
+- The purchase-order list shows a supplier follow-up reminder when an order is still Ordered seven days after its order date.
 
 ## Fresh-clone verification (1 December 2026)
 
