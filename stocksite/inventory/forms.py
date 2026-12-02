@@ -37,7 +37,8 @@ class PurchaseOrderDraftForm(forms.Form):
 
     unit_purchase_cost = forms.DecimalField(
         label="Unit purchase cost (EUR)",
-        required=False,
+        required=True,
+        error_messages={"required": "Enter the unit purchase cost before recording the order."},
         min_value=Decimal("0.00"),
         max_digits=12,
         decimal_places=2,

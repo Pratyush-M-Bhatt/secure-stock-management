@@ -6,6 +6,8 @@ from two_factor.urls import urlpatterns as tf_urls
 from inventory.views import (
     purchase_order_create,
     purchase_order_list,
+    purchase_order_mark_ordered,
+    purchase_order_receive,
     stock_add,
     stock_delete,
     stock_edit,
@@ -22,6 +24,16 @@ urlpatterns = [
     path("stock/add/", stock_add, name="stock_add"),
     path("stock/history/", stock_history, name="stock_history"),
     path("stock/orders/", purchase_order_list, name="purchase_order_list"),
+    path(
+        "stock/orders/<int:pk>/mark-ordered/",
+        purchase_order_mark_ordered,
+        name="purchase_order_mark_ordered",
+    ),
+    path(
+        "stock/orders/<int:pk>/receive/",
+        purchase_order_receive,
+        name="purchase_order_receive",
+    ),
     path("stock/<int:pk>/edit/", stock_edit, name="stock_edit"),
     path("stock/<int:pk>/delete/", stock_delete, name="stock_delete"),
     path("stock/<int:pk>/move/", stock_move, name="stock_move"),

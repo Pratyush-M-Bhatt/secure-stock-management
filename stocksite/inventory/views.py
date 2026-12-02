@@ -1,7 +1,11 @@
+from datetime import timedelta
+
 from django.contrib.auth.decorators import login_required, permission_required
 from django.db import transaction
-from django.db.models import Count, F, Q, Sum
+from django.db.models import Case, Count, Exists, F, OuterRef, Q, Sum, Value, When
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
 from .forms import (
@@ -192,6 +196,8 @@ def purchase_order_create(request, pk):
             order = PurchaseOrder.objects.create(
                 supplier=form.cleaned_data["supplier"],
                 created_by=request.user,
+                status=PurchaseOrder.Status.ORDERED,
+                ordered_at=timezone.now(),
             )
             PurchaseOrderLine.objects.create(
                 order=order,
@@ -250,8 +256,19 @@ def purchase_order_list(request):
         for value, label in PurchaseOrder.Status.choices
     ]
 
+    follow_up_cutoff = timezone.now() - timedelta(days=7)
     orders = (
-        orders.select_related("supplier")
+        orders.annotate(
+            follow_up_due=Case(
+                When(
+                    status=PurchaseOrder.Status.ORDERED,
+                    ordered_at__lte=follow_up_cutoff,
+                    then=Value(True),
+                ),
+                default=Value(False),
+            )
+        )
+        .select_related("supplier")
         .prefetch_related("lines__item")
         .order_by("-created_at", "-pk")
     )
@@ -266,3 +283,83 @@ def purchase_order_list(request):
             "status_cards": status_cards,
         },
     )
+
+
+@login_required
+@permission_required("inventory.change_purchaseorder", raise_exception=True)
+@require_http_methods(["POST"])
+def purchase_order_mark_ordered(request, pk):
+    drafts = PurchaseOrder.objects.filter(
+        pk=pk,
+        status=PurchaseOrder.Status.DRAFT,
+    )
+    lines = PurchaseOrderLine.objects.filter(order_id=OuterRef("pk"))
+
+    updated = drafts.filter(
+        Exists(lines),
+        ~Exists(lines.filter(unit_purchase_cost__isnull=True)),
+    ).update(
+        status=PurchaseOrder.Status.ORDERED,
+        ordered_at=timezone.now(),
+    )
+
+    if not updated and drafts.exists():
+        return HttpResponse(
+            "Add at least one item and enter the unit cost for every item before ordering.",
+            status=409,
+        )
+
+    return redirect("purchase_order_list")
+
+
+@login_required
+@permission_required("inventory.change_purchaseorder", raise_exception=True)
+@require_http_methods(["POST"])
+def purchase_order_receive(request, pk):
+    with transaction.atomic():
+        updated = PurchaseOrder.objects.filter(
+            pk=pk,
+            status=PurchaseOrder.Status.ORDERED,
+        ).update(
+            status=PurchaseOrder.Status.RECEIVED,
+            received_at=timezone.now(),
+        )
+
+        if not updated:
+            return redirect("purchase_order_list")
+
+        lines = list(
+            PurchaseOrderLine.objects.filter(order_id=pk).order_by("item_id")
+        )
+
+        if not lines:
+            transaction.set_rollback(True)
+            return HttpResponse("This purchase order has no items.", status=409)
+
+        for line in lines:
+            item = StockItem.objects.select_for_update().get(pk=line.item_id)
+            before = item.quantity
+            after = before + line.quantity
+
+            if after > 2_147_483_647:
+                transaction.set_rollback(True)
+                return HttpResponse(
+                    "Receiving this order would exceed the stock quantity limit.",
+                    status=409,
+                )
+
+            item.quantity = after
+            item.save(update_fields=["quantity"])
+
+            StockMovement.objects.create(
+                item=item,
+                item_sku=item.sku,
+                direction=StockMovement.Direction.IN,
+                quantity=line.quantity,
+                quantity_before=before,
+                quantity_after=after,
+                reason=f"Received purchase order #{pk}",
+                recorded_by=request.user,
+            )
+
+    return redirect("purchase_order_list")

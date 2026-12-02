@@ -155,13 +155,28 @@
         }
 
         .badge--ordered {
+            background: #174431;
+            color: #adf4cd;
+        }
+
+        .badge--received {
             background: #4b3714;
             color: #ffdc99;
         }
 
-        .badge--received {
-            background: #174431;
-            color: #adf4cd;
+        .follow-up {
+            margin: 0.5rem 0 0;
+            color: #ffdc99;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .status-action {
+            margin-top: 0.5rem;
+        }
+
+        .status-action .button {
+            white-space: nowrap;
         }
 
         .empty {
@@ -227,7 +242,7 @@
                         <th scope="col">Order</th>
                         <th scope="col">Supplier</th>
                         <th scope="col">Status</th>
-                        <th scope="col">Items and quantities</th>
+                        <th scope="col">Items, quantities and costs</th>
                         <th scope="col">Order total (EUR)</th>
                         <th scope="col">Created</th>
                     </tr>
@@ -241,6 +256,32 @@
                                 <span class="badge badge--{{ order.status|lower }}">
                                     {{ order.get_status_display }}
                                 </span>
+
+                                {% if order.follow_up_due %}
+                                    <p class="follow-up">Follow up with supplier</p>
+                                {% endif %}
+
+                                {% if perms.inventory.change_purchaseorder %}
+                                    {% if order.status == "DRAFT" %}
+                                        <form class="status-action" method="post"
+                                              action="{% url 'purchase_order_mark_ordered' order.pk %}">
+                                            {% csrf_token %}
+                                            <button class="button" type="submit"
+                                                    aria-label="Mark purchase order #{{ order.pk }} as ordered">
+                                                Mark as ordered
+                                            </button>
+                                        </form>
+                                    {% elif order.status == "ORDERED" %}
+                                        <form class="status-action" method="post"
+                                              action="{% url 'purchase_order_receive' order.pk %}">
+                                            {% csrf_token %}
+                                            <button class="button" type="submit"
+                                                    aria-label="Receive purchase order #{{ order.pk }}">
+                                                Receive order
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                {% endif %}
                             </td>
                             <td>
                                 <ul>
