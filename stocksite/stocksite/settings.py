@@ -12,6 +12,10 @@ SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 DEBUG = True
 ALLOWED_HOSTS = []
 
+# Set this to 1 when serving the application over HTTPS.
+SESSION_COOKIE_SECURE = os.environ.get("DJANGO_SECURE_COOKIES") == "1"
+CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE
+
 
 INSTALLED_APPS = [
     "django.contrib.admin",
