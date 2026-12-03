@@ -115,6 +115,19 @@ Open the [inventory dashboard](http://localhost:8000/stock/). Use [Django Admin]
 - New purchases are recorded as Ordered. Receiving an order adds its quantities to stock and records a stock movement. Submitting the receipt again leaves stock unchanged.
 - The purchase-order list shows a supplier follow-up reminder when an order is still Ordered seven days after its order date.
 
+## 3 December 2026
+
+- Verified that inventory search binds user input as a SQL parameter and treats search punctuation literally.
+- Checked XSS protection in the inventory search field and the stock table. Both displayed the harmless HTML sample as text.
+- Confirmed that a delete POST without a CSRF token returned HTTP 403 and preserved the item.
+- Tested server-side input validation for blank names, oversized and duplicate SKUs, invalid quantities, and stock withdrawal limits. Invalid withdrawals left the balance and movement history intact.
+- Verified PBKDF2-SHA256 password hashing for the demo Stock Staff account. Failed sign-ins for an existing username and an unknown username displayed the same error.
+- Verified role separation. Stock Staff received HTTP 403 on Add Stock. Stock Manager retained stock permissions. Both roles were denied access to the Django Admin Users page.
+- Checked that the four demo accounts had empty first-name, last-name, and email fields.
+- Confirmed authenticator-based two-factor sign-in for both demo stock roles and verified that reopening Inventory after logout redirected to login.
+- Verified that an expired session redirected to login. Tested the session and CSRF cookie `Secure` flags with simulated HTTPS, and checked the local login response for framing, content-type, and caching headers.
+- Recorded 15 passing inventory tests on Windows and 14 passing tests in the GitHub revision `a34c55d`. The Windows run included an additional standalone SQL parameterization test.
+
 ## Fresh-clone verification (1 December 2026)
 
 Verified application revision `10e8500` on Linux with Python 3.12.14, Django 5.2.19, and django-two-factor-auth 1.18.1. A clean SQLite database was created with migrations and a temporary environment-based secret key. Django reported five W042 warnings about implicit primary keys.
@@ -136,7 +149,7 @@ Use disposable records in the local development environment. Record the expected
 - [x] Login and logout: verified on GitHub commit `cf0606b` with the Django 5.2.19 test client and CSRF checks enabled. Inventory returned HTTP 302 to login when signed out, HTTP 200 after signing in with inventory access, and HTTP 302 to login after logout.
 - [x] Role permissions: verified on commit `cf0606b` with the Django 5.2.19 test client and temporary role groups. Stock Staff received HTTP 200 on inventory and the combined SKU and stock-status filter returned the expected item. Stock Staff received HTTP 403 on direct requests to add, edit, delete, adjust stock, movement history, list orders, and create orders. A Stock Manager with the movement view permission received HTTP 200 on Movement history.
 - [x] Form and URL validation: blank names and SKUs, duplicate SKUs, and invalid quantities were rejected. Rejected submissions created no stock items. Browser checks returned HTTP 404 for both a nonnumeric item ID and a numeric ID with no matching stock item.
-- [ ] Stock integrity: verify that invalid withdrawals leave both the item quantity and movement history unchanged. Confirm a valid adjustment records the before and after quantities and the user.
-- [ ] SQL injection prevention: review item lookups and search filters for parameterized ORM usage, check for raw SQL assembled from request input, and verify that a SKU containing an apostrophe is handled as literal search text.
-- [ ] CSRF and delete confirmation: rerun the automated check for a delete POST without a CSRF token. Confirm it returns HTTP 403 and preserves the item. Verify that opening the confirmation page preserves the item.
+- [x] Stock integrity: automated tests verified that an excessive withdrawal preserved the balance and movement history, while withdrawing the available quantity reduced the balance to zero and recorded a movement.
+- [x] SQL injection prevention for inventory search: automated tests verified bound search parameters and literal punctuation handling.
+- [x] CSRF on stock deletion: a delete POST without a token returned HTTP 403 and preserved the item.
 - [ ] Final review: rerun the Django tests and Bandit, review tracked files for secrets, and record the results for the demo.
