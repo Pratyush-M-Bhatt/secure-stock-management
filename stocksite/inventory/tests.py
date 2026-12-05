@@ -230,3 +230,44 @@ class StockOutValidationTests(TestCase):
         self.item.refresh_from_db()
         self.assertEqual(self.item.quantity, 10)
         self.assertFalse(StockMovement.objects.filter(item=self.item).exists())
+
+
+class MovementHistoryAccessTests(TestCase):
+    def test_only_administrators_can_open_movement_history(self):
+        users = get_user_model().objects
+        admin = users.create_superuser(username="inventory_admin", password=None)
+        manager = users.create_user(username="history_manager", is_staff=True)
+        staff = users.create_user(username="history_staff")
+        manager_group = Group.objects.create(name="Stock Managers")
+        manager_group.permissions.add(
+            Permission.objects.get(
+                content_type__app_label="inventory", codename="view_stockmovement"
+            )
+        )
+        manager.groups.add(manager_group)
+        view_stock = Permission.objects.get(
+            content_type__app_label="inventory", codename="view_stockitem"
+        )
+        manager.user_permissions.add(view_stock)
+        staff.user_permissions.add(view_stock)
+        StockItem.objects.create(
+            name="History test item", sku="HISTORY-001", quantity=5, reorder_level=1
+        )
+        history_url = reverse("stock_history")
+        stock_url = reverse("stock_list")
+
+        self.assertRedirects(
+            self.client.get(history_url),
+            f"{reverse(settings.LOGIN_URL)}?next={history_url}",
+        )
+        for user in (manager, staff):
+            with self.subTest(user=user.username):
+                self.client.force_login(user)
+                self.assertEqual(self.client.get(history_url).status_code, 403)
+                self.assertNotContains(self.client.get(stock_url), history_url)
+
+        self.client.force_login(admin)
+        self.assertEqual(self.client.get(history_url).status_code, 200)
+        stock_page = self.client.get(stock_url)
+        self.assertContains(stock_page, f'href="{history_url}"')
+        self.assertContains(stock_page, f'href="{history_url}?sku=HISTORY-001"')

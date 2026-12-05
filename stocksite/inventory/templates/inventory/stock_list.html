@@ -341,7 +341,7 @@
             <nav aria-label="Main navigation">
     <a href="{% url 'stock_list' %}" aria-current="page">Inventory</a>
 
-    {% if perms.inventory.view_stockmovement %}
+    {% if request.user.is_superuser %}
         <a href="{% url 'stock_history' %}">Movement history</a>
     {% endif %}
 
@@ -433,7 +433,7 @@
                             <th scope="col" class="number">Quantity</th>
                             <th scope="col" class="number">Reorder level</th>
                             <th scope="col">Status</th>
-                            {% if perms.inventory.change_stockitem or perms.inventory.delete_stockitem or perms.inventory.add_stockmovement or perms.inventory.view_stockmovement or perms.inventory.add_purchaseorder %}
+                            {% if perms.inventory.change_stockitem or perms.inventory.delete_stockitem or perms.inventory.add_stockmovement or request.user.is_superuser or perms.inventory.add_purchaseorder %}
                                 <th scope="col">Actions</th>
                             {% endif %}
                         </tr>
@@ -456,7 +456,7 @@
                                     {% endif %}
                                 </td>
 
-                                {% if perms.inventory.change_stockitem or perms.inventory.delete_stockitem or perms.inventory.add_stockmovement or perms.inventory.view_stockmovement or perms.inventory.add_purchaseorder %}
+                                {% if perms.inventory.change_stockitem or perms.inventory.delete_stockitem or perms.inventory.add_stockmovement or request.user.is_superuser or perms.inventory.add_purchaseorder %}
                                     <td>
                                         <div class="row-actions">
                                             {% if perms.inventory.add_purchaseorder %}
@@ -482,7 +482,7 @@
                                                 </a>
                                             {% endif %}
 
-                                            {% if perms.inventory.view_stockmovement %}
+                                            {% if request.user.is_superuser %}
                                                 <a class="action-button"
                                                    href="{% url 'stock_history' %}?sku={{ item.sku|urlencode:'' }}"
                                                    aria-label="View movement history for {{ item.name }} ({{ item.sku }})">
@@ -503,7 +503,7 @@
                             </tr>
                         {% empty %}
                             <tr>
-                                <td colspan="{% if perms.inventory.change_stockitem or perms.inventory.delete_stockitem or perms.inventory.add_stockmovement or perms.inventory.view_stockmovement or perms.inventory.add_purchaseorder %}6{% else %}5{% endif %}">
+                                <td colspan="{% if perms.inventory.change_stockitem or perms.inventory.delete_stockitem or perms.inventory.add_stockmovement or request.user.is_superuser or perms.inventory.add_purchaseorder %}6{% else %}5{% endif %}">
                                     {% if search or status == "low" or status == "out" %}
                                         No stock items match these filters.
                                     {% else %}

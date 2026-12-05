@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from django.contrib.auth.decorators import login_required, permission_required
+from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import Case, Count, Exists, F, OuterRef, Q, Sum, Value, When
 from django.http import HttpResponse
@@ -154,8 +155,10 @@ def stock_move(request, pk):
 
 
 @login_required
-@permission_required("inventory.view_stockmovement", raise_exception=True)
 def stock_history(request):
+    if not request.user.is_superuser:
+        raise PermissionDenied
+
     sku = request.GET.get("sku", "").strip()
     direction = request.GET.get("direction", "")
 
