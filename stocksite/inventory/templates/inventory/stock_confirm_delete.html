@@ -86,19 +86,30 @@
 </head>
 <body>
     <main class="confirmation">
-        <h1>Delete stock item?</h1>
-        <p>This will permanently remove the item from inventory.</p>
+        {% if deletion_blocked %}
+            <h1>Stock item cannot be deleted</h1>
+            <p>This item is linked to a purchase order and is kept for order history.</p>
+        {% else %}
+            <h1>Delete stock item?</h1>
+            <p>This will permanently remove the item from inventory.</p>
+        {% endif %}
 
         <div class="item-details">
             <strong>{{ item.name }}</strong>
             <span>SKU {{ item.sku }}</span>
         </div>
 
-        <form class="actions" method="post" action="{% url 'stock_delete' item.pk %}">
-            {% csrf_token %}
-            <a href="{% url 'stock_list' %}">Cancel</a>
-            <button type="submit">Delete item</button>
-        </form>
+        {% if deletion_blocked %}
+            <div class="actions">
+                <a href="{% url 'stock_list' %}">Back to inventory</a>
+            </div>
+        {% else %}
+            <form class="actions" method="post" action="{% url 'stock_delete' item.pk %}">
+                {% csrf_token %}
+                <a href="{% url 'stock_list' %}">Cancel</a>
+                <button type="submit">Delete item</button>
+            </form>
+        {% endif %}
     </main>
 </body>
 </html>
