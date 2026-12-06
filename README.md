@@ -38,6 +38,12 @@ $env:DJANGO_SECRET_KEY = .\.venv\Scripts\python.exe -c "from django.core.managem
 
 Open the [inventory dashboard](http://localhost:8000/stock/). Use [Django Admin](http://localhost:8000/admin/) to configure local users and permissions.
 
+### Movement history access
+
+The inventory app restricts Movement history (`/stock/history/`) to users in the `Inventory Admin` group who have the `inventory.view_stockmovement` permission. The dashboard uses the same rule for the sidebar link and each item's **History** button. Signed-in users without access, including Stock Managers and the developer superuser outside that group, receive HTTP 403 when they open the URL directly.
+
+For a fresh database, create the `Inventory Admin` group in Django Admin, grant it **Can view stock movement**, and assign the inventory administrator to that group.
+
 ## Development log
 
 ## 15 November 2026
@@ -128,6 +134,12 @@ Open the [inventory dashboard](http://localhost:8000/stock/). Use [Django Admin]
 - Verified that an expired session redirected to login. Tested the session and CSRF cookie `Secure` flags with simulated HTTPS, and checked the local login response for framing, content-type, and caching headers.
 - Recorded 15 passing inventory tests on Windows and 14 passing tests in the GitHub revision `a34c55d`. The Windows run included an additional standalone SQL parameterization test.
 
+## 6 December 2026
+
+- Restricted Movement history to Inventory Admins and applied the same access rule to the dashboard links.
+- Ran Django's system check locally. It reported no issues.
+- Published the view and template changes in commit `03576fd`.
+
 ## Fresh-clone verification (1 December 2026)
 
 Verified application revision `10e8500` on Linux with Python 3.12.14, Django 5.2.19, and django-two-factor-auth 1.18.1. A clean SQLite database was created with migrations and a temporary environment-based secret key. Django reported five W042 warnings about implicit primary keys.
@@ -147,7 +159,7 @@ Run the inventory test suite with `python stocksite/manage.py test inventory` af
 Use disposable records in the local development environment. Record the expected result, actual result, and evidence for each check.
 
 - [x] Login and logout: verified on GitHub commit `cf0606b` with the Django 5.2.19 test client and CSRF checks enabled. Inventory returned HTTP 302 to login when signed out, HTTP 200 after signing in with inventory access, and HTTP 302 to login after logout.
-- [x] Role permissions: verified on commit `cf0606b` with the Django 5.2.19 test client and temporary role groups. Stock Staff received HTTP 200 on inventory and the combined SKU and stock-status filter returned the expected item. Stock Staff received HTTP 403 on direct requests to add, edit, delete, adjust stock, movement history, list orders, and create orders. A Stock Manager with the movement view permission received HTTP 200 on Movement history.
+- [x] Role permissions: verified on commit `cf0606b` with the Django 5.2.19 test client and temporary role groups. Stock Staff received HTTP 200 on inventory and the combined SKU and stock-status filter returned the expected item. Stock Staff received HTTP 403 on direct requests to add, edit, delete, adjust stock, movement history, list orders, and create orders. On that revision, a Stock Manager with the movement view permission received HTTP 200 on Movement history. The 6 December update introduced the Inventory Admin group requirement.
 - [x] Form and URL validation: blank names and SKUs, duplicate SKUs, and invalid quantities were rejected. Rejected submissions created no stock items. Browser checks returned HTTP 404 for both a nonnumeric item ID and a numeric ID with no matching stock item.
 - [x] Stock integrity: automated tests verified that an excessive withdrawal preserved the balance and movement history, while withdrawing the available quantity reduced the balance to zero and recorded a movement.
 - [x] SQL injection prevention for inventory search: automated tests verified bound search parameters and literal punctuation handling.
