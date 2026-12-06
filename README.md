@@ -136,16 +136,24 @@ For a fresh database, create the `Inventory Admin` group in Django Admin, grant 
 
 ## 6 December 2026
 
-- Restricted Movement history to Inventory Admins and applied the same access rule to the dashboard links.
-- Ran Django's system check locally. It reported no issues.
-- Published the view and template changes in commit `03576fd`.
+### Local setup and test results
 
-- Started the application on Windows with Python 3.13, applied the pending database migrations, and signed in to the Inventory dashboard with the local developer account.
-- Observed HTTP 403 on a direct request to Movement history during local testing.
+| Check | Observed result |
+| --- | --- |
+| Windows setup | Created a Python 3.13 virtual environment, installed the pinned dependencies, and started Django from the final project folder. |
+| Database migrations | Django reported 31 pending migrations on first startup. Applied the migrations and restarted the application. |
+| Signed-out access | Opening `/stock/` redirected to `/account/login/?next=/stock/`. |
+| Developer sign-in | The fresh database initially had no users. After creating the local developer account, sign-in opened Inventory and the empty dashboard displayed zero stock items and its empty-state message. |
+| Movement history route | Confirmed the route is `/stock/history/`. Observed HTTP 403 when opening it directly during the local access check. |
+| Final code and system check | Used the Inventory Admin role check for direct access, the sidebar link, and per-item History buttons. Django's system check reported no issues after both files were updated. |
+| GitHub publication | Pushed both the view and template in commit `03576fd`. The database backup was excluded from that commit. |
+
+### Checks still open
 
 | Topic | What’s still open |
 | --- | --- |
-| **Broken Authentication** | On the final revision, verify that repeated failed password attempts trigger rate limiting and that sign-in succeeds after the throttle clears. Record the observed results. |
+| **Broken Authentication** | On the final revision, verify that repeated failed password attempts trigger rate limiting and that sign-in succeeds after the throttle clears. |
+| **Movement history permissions** | On the published revision, capture browser evidence showing that Inventory Admin can open the page and that the developer and Stock Manager accounts have hidden links and receive HTTP 403 on direct access. |
 
 ## Fresh-clone verification (1 December 2026)
 
