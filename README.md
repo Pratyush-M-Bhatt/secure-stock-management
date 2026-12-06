@@ -140,6 +140,13 @@ For a fresh database, create the `Inventory Admin` group in Django Admin, grant 
 - Ran Django's system check locally. It reported no issues.
 - Published the view and template changes in commit `03576fd`.
 
+- Started the application on Windows with Python 3.13, applied the pending database migrations, and signed in to the Inventory dashboard with the local developer account.
+- Observed HTTP 403 on a direct request to Movement history during local testing.
+
+| Topic | What’s still open |
+| --- | --- |
+| **Broken Authentication** | On the final revision, verify that repeated failed password attempts trigger rate limiting and that sign-in succeeds after the throttle clears. Record the observed results. |
+
 ## Fresh-clone verification (1 December 2026)
 
 Verified application revision `10e8500` on Linux with Python 3.12.14, Django 5.2.19, and django-two-factor-auth 1.18.1. A clean SQLite database was created with migrations and a temporary environment-based secret key. Django reported five W042 warnings about implicit primary keys.
