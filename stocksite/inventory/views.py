@@ -3,6 +3,7 @@ from datetime import timedelta
 from django.contrib.auth.decorators import login_required, permission_required
 from django.db import transaction
 from django.db.models import Case, Count, Exists, F, OuterRef, Q, Sum, Value, When
+from django.db.models.deletion import ProtectedError
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -90,13 +91,21 @@ def stock_delete(request, pk):
     item = get_object_or_404(StockItem, pk=pk)
 
     if request.method == "POST":
-        item.delete()
+        try:
+            item.delete()
+        except ProtectedError:
+            return render(
+                request,
+                "inventory/stock_confirm_delete.html",
+                {"item": item, "deletion_blocked": True},
+                status=409,
+            )
         return redirect("stock_list")
 
     return render(
         request,
         "inventory/stock_confirm_delete.html",
-        {"item": item},
+        {"item": item, "deletion_blocked": item.purchase_order_lines.exists()},
     )
 
 
