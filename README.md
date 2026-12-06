@@ -1,5 +1,17 @@
 # Secure Stock Management
 
+**National College of Ireland**  
+**MSc in Cybersecurity**
+
+**Module:** Secure Web Development  
+**Assessment:** Continuous Assessment (CA) Project  
+**Lecturer:** Dr. Zakaria Sabir  
+
+**Student Name:** Pratyush Mayankkumar Bhatt  
+**Student ID:** 25242270  
+
+**GitHub Repository:** [Secure Stock Management](https://github.com/Pratyush-M-Bhatt/secure-stock-management)
+
 ## Project overview
 
 Secure Stock Management is a Django application for tracking inventory, stock movements, suppliers, and purchase orders. Stock Staff can browse and filter inventory. Stock Managers can manage stock and record purchases according to their assigned permissions. Stock increases when an order is marked as received.
