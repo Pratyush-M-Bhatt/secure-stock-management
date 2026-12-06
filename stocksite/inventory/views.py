@@ -19,6 +19,13 @@ from .forms import (
 from .models import PurchaseOrder, PurchaseOrderLine, StockItem, StockMovement
 
 
+def can_view_movement_history(user):
+    return (
+        user.groups.filter(name="Inventory Admin").exists()
+        and user.has_perm("inventory.view_stockmovement")
+    )
+
+
 @login_required
 @permission_required("inventory.view_stockitem", raise_exception=True)
 def stock_list(request):
@@ -42,6 +49,7 @@ def stock_list(request):
         items = items.filter(quantity=0)
 
     context = {
+        "can_view_movement_history": can_view_movement_history(request.user),
         "items": items.order_by("name", "pk"),
         "search": search,
         "status": status,
@@ -164,8 +172,10 @@ def stock_move(request, pk):
 
 
 @login_required
-@permission_required("inventory.view_stockmovement", raise_exception=True)
 def stock_history(request):
+    if not can_view_movement_history(request.user):
+        raise PermissionDenied
+
     sku = request.GET.get("sku", "").strip()
     direction = request.GET.get("direction", "")
 
