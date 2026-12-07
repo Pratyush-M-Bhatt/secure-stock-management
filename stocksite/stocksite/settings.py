@@ -3,6 +3,7 @@ Django settings for the stocksite project.
 """
 
 import os
+from datetime import timedelta
 from pathlib import Path
 
 
@@ -28,6 +29,7 @@ INSTALLED_APPS = [
     "django_otp.plugins.otp_static",
     "django_otp.plugins.otp_totp",
     "two_factor",
+    "axes",
     "inventory.apps.InventoryConfig",
 ]
 
@@ -40,6 +42,7 @@ MIDDLEWARE = [
     "django_otp.middleware.OTPMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "axes.middleware.AxesMiddleware",
 ]
 
 ROOT_URLCONF = "stocksite.urls"
@@ -103,3 +106,11 @@ MAILERS = {
 LOGIN_URL = "two_factor:login"
 LOGIN_REDIRECT_URL = "stock_list"
 LOGOUT_REDIRECT_URL = "two_factor:login"
+
+AUTHENTICATION_BACKENDS = [
+    "axes.backends.AxesStandaloneBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
+
+AXES_FAILURE_LIMIT = 5
+AXES_COOLOFF_TIME = timedelta(seconds=60)
