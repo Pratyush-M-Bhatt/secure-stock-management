@@ -1,2 +1,4 @@
 Django==5.2.19
 django-two-factor-auth[phonenumberslite]==1.18.1
+
+django-axes==9.1.0
