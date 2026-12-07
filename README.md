@@ -14,7 +14,14 @@
 
 ## Project overview
 
-Secure Stock Management is a Django application for tracking inventory, stock movements, suppliers, and purchase orders. Stock Staff can browse and filter inventory. Stock Managers can manage stock and record purchases according to their assigned permissions. Stock increases when an order is marked as received.
+Secure Stock Management is a Django application for tracking inventory, stock movements, suppliers, and purchase orders. Stock Staff can browse and filter inventory. Stock Managers can manage stock and record purchases according to their assigned permissions. Stock increases when an order is marked as received. Only Inventory Admin can view Movement history when assigned the required permission.
+
+## Security controls
+
+- Authenticator-based MFA protects enrolled accounts. Django Axes applies a five-failure limit and a 60-second cooldown in the local demo.
+- Django views enforce role permissions, and CSRF validation rejects stock deletion requests without a token.
+- Django ORM queries bind inventory search values as parameters. Django templates escape stock names when rendering the inventory table.
+- Forms validate quantities and SKUs. Stock adjustments update quantities and movement records together.
 
 ## Project structure
 
@@ -29,6 +36,7 @@ Secure Stock Management is a Django application for tracking inventory, stock mo
 | `stocksite/inventory/templates/inventory/` | Contains the application templates. |
 | `stocksite/inventory/migrations/` | Contains database schema migrations. |
 | `stocksite/inventory/tests.py` | Contains automated inventory checks. |
+| `stocksite/inventory/test_xss_protection.py` | Checks that stock names containing HTML are escaped in the inventory list. |
 
 ## Local setup on Windows
 
@@ -173,6 +181,12 @@ For a fresh database, create the `Inventory Admin` group in Django Admin, grant 
 - Observed the temporary lockout message on the local login page and confirmed that Stock Staff could sign in again after the cooldown.
 - Published the dependency and settings on `main` in revision `88ee886`. The browser observations came from the local setup.
 
+- Added the [automated XSS escaping test](stocksite/inventory/test_xss_protection.py) in commit [`592ae74`](https://github.com/Pratyush-M-Bhatt/secure-stock-management/commit/592ae74).
+
+## Automated inventory tests
+
+The 7 December Windows run reported **16 tests passed** (`Ran 16 tests in 0.865s`, `OK`). The XSS test verifies that the inventory response contains the escaped stock name and omits the raw script markup. The suite also checks SQL parameter binding and literal punctuation in search, role permissions, tokenless stock deletion, input validation, and stock withdrawal limits.
+
 ## Fresh-clone verification (1 December 2026)
 
 Verified application revision `10e8500` on Linux with Python 3.12.14, Django 5.2.19, and django-two-factor-auth 1.18.1. A clean SQLite database was created with migrations and a temporary environment-based secret key. Django reported five W042 warnings about implicit primary keys.
@@ -197,4 +211,9 @@ Use disposable records in the local development environment. Record the expected
 - [x] Stock integrity: automated tests verified that an excessive withdrawal preserved the balance and movement history, while withdrawing the available quantity reduced the balance to zero and recorded a movement.
 - [x] SQL injection prevention for inventory search: automated tests verified bound search parameters and literal punctuation handling.
 - [x] CSRF on stock deletion: a delete POST without a token returned HTTP 403 and preserved the item.
-- [ ] Final review: rerun the Django tests and Bandit, review tracked files for secrets, and record the results for the demo.
+- [x] XSS protection for stock names: the automated test confirmed that the inventory list HTML-escapes a stored stock name containing script markup.
+- [ ] Final review: rerun Bandit on the submission revision, review tracked files for secrets, and record the results for the demo.
+
+## Contributions and references
+
+Pratyush Mayankkumar Bhatt developed the inventory workflows, role checks and security verification described in the development log. The project uses [Django](https://www.djangoproject.com/), [django-two-factor-auth](https://github.com/jazzband/django-two-factor-auth), [django-axes](https://github.com/jazzband/django-axes), and [Bandit](https://github.com/PyCQA/bandit) for static analysis.
