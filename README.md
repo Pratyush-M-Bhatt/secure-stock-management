@@ -164,8 +164,14 @@ For a fresh database, create the `Inventory Admin` group in Django Admin, grant 
 
 | Topic | What’s still open |
 | --- | --- |
-| **Broken Authentication** | On the final revision, verify that repeated failed password attempts trigger rate limiting and that sign-in succeeds after the throttle clears. |
+| **Broken Authentication** | Retest the published revision and capture whether the correct password is blocked during the cooldown. The local browser test confirmed the lockout message and successful sign-in after the cooldown. |
 | **Movement history permissions** | On the published revision, capture browser evidence showing that Inventory Admin can open the page and that the developer and Stock Manager accounts have hidden links and receive HTTP 403 on direct access. |
+
+## 7 December 2026
+
+- Enabled Django Axes 9.1.0 with a five-failure limit and a 60-second cooldown. Applied all ten Axes migrations locally.
+- Observed the temporary lockout message on the local login page and confirmed that Stock Staff could sign in again after the cooldown.
+- Published the dependency and settings on `main` in revision `88ee886`. The browser observations came from the local setup.
 
 ## Fresh-clone verification (1 December 2026)
 
