@@ -212,7 +212,7 @@ Use disposable records in the local development environment. Record the expected
 - [x] SQL injection prevention for inventory search: automated tests verified bound search parameters and literal punctuation handling.
 - [x] CSRF on stock deletion: a delete POST without a token returned HTTP 403 and preserved the item.
 - [x] XSS protection for stock names: the automated test confirmed that the inventory list HTML-escapes a stored stock name containing script markup.
-- [ ] Final review: rerun Bandit on the submission revision, review tracked files for secrets, and record the results for the demo.
+- [x] Final review: rerun Bandit on the submission revision, review tracked files for secrets, and record the results for the demo.
 
 ## Contributions and references
 
